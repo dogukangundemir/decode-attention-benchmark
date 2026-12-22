@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "decode-attention-benchmark"
+version = "0.2.0"
+description = "Predicted versus measured speed of single-token decode attention on a processor"
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "A. Doğukan Gündemir" }]
+requires-python = ">=3.12"
+dependencies = [
+    "jsonschema>=4.20",
+    "matplotlib>=3.8",
+    "numba>=0.59",
+    "numpy>=1.26",
+    "psutil>=5.9",
+    "torch>=2.2",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/decode_attention_benchmark"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-m 'not slow'"
+markers = ["slow: runs the shortened experiment; select with pytest -m slow"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "N", "W"]
