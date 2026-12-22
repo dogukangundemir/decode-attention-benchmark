@@ -92,7 +92,9 @@ def test_stored_results_follow_schema() -> None:
     lengths = sorted({r["cache_length"] for r in rows})
     assert lengths == [128 * 2**k for k in range(9)]
     assert len(rows) == len(lengths) * 2 * len(stored["machine"]["ceilings"])
+    assert stored["checks"]["passed"]
     for row in rows:
+        assert row["within_tolerance"]
         assert row["ratio"] == pytest.approx(row["measured"]["median_s"] / row["predicted_s"])
         assert row["predicted_s"] == max(row["memory_time_s"], row["compute_time_s"])
 

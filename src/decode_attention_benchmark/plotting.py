@@ -27,11 +27,13 @@ def plot_results(document: dict[str, Any], path: Path) -> None:
         records = [r for r in document["configurations"] if r["threads"] == ceiling["threads"]]
         records.sort(key=lambda r: r["cache_length"])
         used = {r["bandwidth_bytes_per_s"] for r in records}
-        peak, intensity = ceiling["peak_operations_per_s"], np.logspace(-1, 3, 200)
-        for level in (item for item in ceiling["bandwidth"] if item["read_bytes_per_s"] in used):
+        peak, intensity = ceiling["peak_operations_per_s"], np.logspace(-1, 2, 200)
+        levels = [item for item in ceiling["bandwidth"] if item["read_bytes_per_s"] in used]
+        for level, line in zip(levels, ("-", "--", ":", "-."), strict=False):
             rate = level["read_bytes_per_s"]
             roof = np.minimum(peak, rate * intensity) / 1e9
-            roof_axis.plot(intensity, roof, label=f"{describe(level)} roof, {rate / 1e9:.0f} GB/s")
+            label = f"{describe(level)} roof, {rate / 1e9:.0f} GB/s"
+            roof_axis.plot(intensity, roof, color="0.35", linestyle=line, label=label)
         predicted = {r["cache_length"]: r["predicted_s"] * 1e3 for r in records}
         time_axis.plot(list(predicted), list(predicted.values()), color="black", label="predicted")
         for name, (marker, colour) in STYLES.items():

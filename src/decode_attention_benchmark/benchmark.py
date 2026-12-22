@@ -39,18 +39,23 @@ class Settings:
 def build_record(
     name: str, threads: int, shape: AttentionShape, prediction: Prediction, timing: TimingSummary
 ) -> dict[str, Any]:
-    """Prediction and measurement of one call; ``ceiling_exceeded`` marks a rate above the ceiling used."""
+    """Prediction and measurement of one call; ``ceiling_exceeded``: faster than the ceiling."""
     achieved_bytes = prediction.bytes / timing.median_s
     achieved_operations = prediction.operations / timing.median_s
     exceeded = achieved_bytes > prediction.bandwidth_bytes_per_s
     exceeded |= achieved_operations > prediction.peak_operations_per_s
-    return {"implementation": name, "threads": threads} | asdict(shape) | asdict(prediction) | {
-        "measured": asdict(timing),
-        "ratio": timing.median_s / prediction.predicted_s,
-        "achieved_bytes_per_s": achieved_bytes,
-        "achieved_operations_per_s": achieved_operations,
-        "ceiling_exceeded": exceeded,
-    }
+    return (
+        {"implementation": name, "threads": threads}
+        | asdict(shape)
+        | asdict(prediction)
+        | {
+            "measured": asdict(timing),
+            "ratio": timing.median_s / prediction.predicted_s,
+            "achieved_bytes_per_s": achieved_bytes,
+            "achieved_operations_per_s": achieved_operations,
+            "ceiling_exceeded": exceeded,
+        }
+    )
 
 
 def measure_length(

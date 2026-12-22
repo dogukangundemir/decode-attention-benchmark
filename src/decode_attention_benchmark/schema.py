@@ -1,4 +1,19 @@
-"""JSON Schema of ``results/results.json``: listed fields are required, typed ones checked."""
+"""JSON Schema of ``results/results.json``: listed fields are required, typed ones checked.
+
+Times are in seconds, rates in bytes or operations per second. Main fields of a configuration:
+
+- ``operations``, ``bytes``, ``arithmetic_intensity``: model counts for one call and their quotient
+- ``memory_level``, ``ceiling_working_set_bytes``: level the model assumes, and the working set
+  on which the bandwidth used for the prediction was measured
+- ``memory_time_s``, ``compute_time_s``, ``predicted_s``: model times; the larger one is predicted
+- ``measured``: median, quartiles and extremes; ``relative_iqr`` is (p75 - p25) / median
+- ``ratio``: measured median divided by predicted time
+- ``ceiling_exceeded``: the median rate is above the ceiling used by the model
+- ``max_abs_error``, ``within_tolerance``: comparison with the double-precision reference
+
+In ``machine.ceilings``, ``effective_threads`` is processor time divided by wall time during the
+matrix product, and ``read_method`` names the fastest of the read methods.
+"""
 
 from typing import Any
 
